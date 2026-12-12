@@ -55,6 +55,17 @@ class EventService:
             raise NotFoundError(EVENT_NOT_FOUND)
         return updated
 
+    async def add_seats(self, event_id: str, seats: int) -> Event:
+        if seats < 1:
+            raise BusinessRuleError("Number of seats to add must be at least 1")
+        event = await self.get(event_id)
+        if event.has_started(self._clock.now()):
+            raise BusinessRuleError("Cannot add seats to an event that has already started")
+        updated = await self._events.add_seats(event_id, seats)
+        if updated is None:
+            raise NotFoundError(EVENT_NOT_FOUND)
+        return updated
+
     async def delete(self, event_id: str) -> None:
         if not await self._events.delete(event_id):
             raise NotFoundError(EVENT_NOT_FOUND)

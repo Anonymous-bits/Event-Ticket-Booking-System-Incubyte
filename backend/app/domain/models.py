@@ -72,3 +72,39 @@ class EventSearchCriteria:
     min_price: Decimal | None = None
     max_price: Decimal | None = None
     starts_after: datetime | None = None  # used to restrict results to upcoming events
+
+
+class BookingStatus(StrEnum):
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
+
+
+@dataclass(frozen=True)
+class NewBooking:
+    """Data needed to store a booking.
+
+    Event details are copied ("snapshotted") so the booking history stays meaningful
+    even if the event is later edited or deleted.
+    """
+
+    user_id: str
+    event_id: str
+    event_code: str
+    event_name: str
+    venue: str
+    event_date_time: datetime
+    tickets: int
+    unit_price: Decimal
+    total_price: Decimal
+    status: BookingStatus
+    booked_at: datetime
+    cancelled_at: datetime | None = None
+
+
+@dataclass(frozen=True)
+class Booking(NewBooking):
+    id: str = ""
+
+    @property
+    def is_cancelled(self) -> bool:
+        return self.status is BookingStatus.CANCELLED

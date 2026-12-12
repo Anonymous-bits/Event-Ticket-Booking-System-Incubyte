@@ -3,6 +3,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import asdict
+from datetime import datetime
 from decimal import Decimal
 from typing import Any
 
@@ -65,6 +66,30 @@ class MongoEventRepository:
             return False
         result = await self._collection.delete_one({"_id": object_id})
         return result.deleted_count == 1
+
+    async def reserve_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
+        object_id = to_object_id(event_id)
+        if object_id is None:
+            return None
+        # The conditions and the decrement run as one atomic operation, so two
+        # concurrent bookings can never take the same seat.
+        document = await self._collection.find_one_and_update(
+            {"_id": object_id, "seats_available": {"$gte": seats}, "date_time": {"$gt": now}},
+            {"$inc": {"seats_available": -seats}},
+            return_document=ReturnDocument.AFTER,
+        )
+        return self._to_entity(document) if document else None
+
+    async def add_seats(self, event_id: str, seats: int) -> Event | None:
+        object_id = to_object_id(event_id)
+        if object_id is None:
+            return None
+        document = await self._collection.find_one_and_update(
+            {"_id": object_id},
+            {"$inc": {"seats_available": seats}},
+            return_document=ReturnDocument.AFTER,
+        )
+        return self._to_entity(document) if document else None
 
     async def search(self, criteria: EventSearchCriteria) -> list[Event]:
         cursor = self._collection.find(self._build_query(criteria)).sort(

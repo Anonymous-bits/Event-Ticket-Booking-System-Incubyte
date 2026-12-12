@@ -11,9 +11,11 @@ from app.core.config import Settings
 from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import PasswordHasher, TokenService
 from app.domain.models import User
+from app.repositories.bookings import MongoBookingRepository
 from app.repositories.events import MongoEventRepository
 from app.repositories.users import MongoUserRepository
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 _system_clock = SystemClock()
@@ -77,3 +79,10 @@ def get_event_service(db: DbDep, clock: ClockDep) -> EventService:
 
 
 EventServiceDep = Annotated[EventService, Depends(get_event_service)]
+
+
+def get_booking_service(db: DbDep, clock: ClockDep) -> BookingService:
+    return BookingService(MongoEventRepository(db), MongoBookingRepository(db), clock)
+
+
+BookingServiceDep = Annotated[BookingService, Depends(get_booking_service)]

@@ -5,9 +5,10 @@ plugged in without touching the business logic.
 """
 
 from collections.abc import Mapping
+from datetime import datetime
 from typing import Any, Protocol
 
-from app.domain.models import Event, EventDetails, EventSearchCriteria, User
+from app.domain.models import Booking, Event, EventDetails, EventSearchCriteria, NewBooking, User
 
 
 class UserRepository(Protocol):
@@ -31,4 +32,34 @@ class EventRepository(Protocol):
 
     async def search(self, criteria: EventSearchCriteria) -> list[Event]:
         """Return matching events ordered by date (earliest first)."""
+        ...
+
+    async def reserve_seats(self, event_id: str, seats: int, now: datetime) -> Event | None:
+        """Atomically take ``seats`` from an upcoming event.
+
+        Returns the updated event, or ``None`` when the event does not exist, has
+        started, or does not have enough seats left.
+        """
+        ...
+
+    async def add_seats(self, event_id: str, seats: int) -> Event | None:
+        """Atomically add ``seats``; returns ``None`` if the event does not exist."""
+        ...
+
+
+class BookingRepository(Protocol):
+    async def add(self, booking: NewBooking) -> Booking: ...
+
+    async def get(self, booking_id: str) -> Booking | None: ...
+
+    async def list_for_user(self, user_id: str) -> list[Booking]:
+        """Bookings of a user, newest first."""
+        ...
+
+    async def mark_cancelled(self, booking_id: str, at: datetime) -> Booking | None:
+        """Atomically move a confirmed booking to cancelled.
+
+        Returns ``None`` if the booking was not in the confirmed state (e.g. it was
+        cancelled concurrently), which guarantees seats are only returned once.
+        """
         ...

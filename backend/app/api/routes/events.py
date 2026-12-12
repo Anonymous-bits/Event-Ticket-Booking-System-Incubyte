@@ -4,8 +4,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.api.deps import AdminUser, ClockDep, CurrentUser, EventServiceDep
+from app.api.deps import AdminUser, BookingServiceDep, ClockDep, CurrentUser, EventServiceDep
 from app.domain.models import Event
+from app.schemas.bookings import AddSeatsRequest, BookingResponse, BookTicketsRequest
 from app.schemas.events import EventCreate, EventResponse, EventSearchParams, EventUpdate
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -62,3 +63,23 @@ async def update_event(
 async def delete_event(event_id: str, _: AdminUser, events: EventServiceDep) -> Response:
     await events.delete(event_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/{event_id}/book", status_code=status.HTTP_201_CREATED, tags=["bookings"])
+async def book_tickets(
+    event_id: str,
+    body: BookTicketsRequest,
+    user: CurrentUser,
+    bookings: BookingServiceDep,
+    clock: ClockDep,
+) -> BookingResponse:
+    booking = await bookings.book(user, event_id, body.tickets)
+    return BookingResponse.from_entity(booking, clock.now())
+
+
+@router.post("/{event_id}/add-seats")
+async def add_seats(
+    event_id: str, body: AddSeatsRequest, _: AdminUser, events: EventServiceDep, clock: ClockDep
+) -> EventResponse:
+    event = await events.add_seats(event_id, body.seats)
+    return EventResponse.from_entity(event, clock.now())
