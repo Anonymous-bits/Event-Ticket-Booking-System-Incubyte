@@ -1,0 +1,46 @@
+"""Use cases for managing and browsing events."""
+
+from collections.abc import Mapping
+from typing import Any
+
+from app.core.errors import BusinessRuleError, NotFoundError
+from app.domain.models import Event, EventDetails
+from app.domain.ports import EventRepository
+from app.repositories.events import duplicate_code_error
+
+EVENT_NOT_FOUND = "Event not found"
+
+
+class EventService:
+    def __init__(self, events: EventRepository) -> None:
+        self._events = events
+
+    async def create(self, details: EventDetails) -> Event:
+        await self._ensure_code_is_free(details.code)
+        return await self._events.add(details)
+
+    async def get(self, event_id: str) -> Event:
+        event = await self._events.get(event_id)
+        if event is None:
+            raise NotFoundError(EVENT_NOT_FOUND)
+        return event
+
+    async def update(self, event_id: str, changes: Mapping[str, Any]) -> Event:
+        if not changes:
+            raise BusinessRuleError("No fields to update")
+        await self.get(event_id)
+        if "code" in changes:
+            await self._ensure_code_is_free(changes["code"], ignore_event_id=event_id)
+        updated = await self._events.update(event_id, changes)
+        if updated is None:  # deleted between the read and the write
+            raise NotFoundError(EVENT_NOT_FOUND)
+        return updated
+
+    async def delete(self, event_id: str) -> None:
+        if not await self._events.delete(event_id):
+            raise NotFoundError(EVENT_NOT_FOUND)
+
+    async def _ensure_code_is_free(self, code: str, ignore_event_id: str | None = None) -> None:
+        existing = await self._events.get_by_code(code)
+        if existing is not None and existing.id != ignore_event_id:
+            raise duplicate_code_error(code)

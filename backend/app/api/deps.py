@@ -8,11 +8,13 @@ from pymongo.asynchronous.database import AsyncDatabase
 
 from app.core.clock import Clock, SystemClock
 from app.core.config import Settings
-from app.core.errors import AuthenticationError
+from app.core.errors import AuthenticationError, PermissionDeniedError
 from app.core.security import PasswordHasher, TokenService
 from app.domain.models import User
+from app.repositories.events import MongoEventRepository
 from app.repositories.users import MongoUserRepository
 from app.services.auth_service import AuthService
+from app.services.event_service import EventService
 
 _system_clock = SystemClock()
 _password_hasher = PasswordHasher()
@@ -59,3 +61,19 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_admin(user: CurrentUser) -> User:
+    if not user.is_admin:
+        raise PermissionDeniedError("Admin privileges required")
+    return user
+
+
+AdminUser = Annotated[User, Depends(require_admin)]
+
+
+def get_event_service(db: DbDep) -> EventService:
+    return EventService(MongoEventRepository(db))
+
+
+EventServiceDep = Annotated[EventService, Depends(get_event_service)]
