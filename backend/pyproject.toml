@@ -1,0 +1,20 @@
+[project]
+name = "event-ticket-booking-backend"
+version = "1.0.0"
+description = "REST API for the Event Ticket Booking System (FastAPI + MongoDB)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
