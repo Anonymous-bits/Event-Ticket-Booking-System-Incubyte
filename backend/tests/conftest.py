@@ -109,3 +109,30 @@ async def user_headers(client: AsyncClient) -> dict:
 @pytest.fixture
 async def other_user_headers(client: AsyncClient) -> dict:
     return await register_and_login(client, "bob@example.com", name="Bob")
+
+
+def event_payload(**overrides) -> dict:
+    """A valid event body; the default date is in the future relative to the frozen clock."""
+    payload = {
+        "code": "ROCK-2030",
+        "name": "Rock Night",
+        "venue": "Madison Hall",
+        "category": "concert",
+        "date_time": "2030-07-15T19:30:00Z",
+        "ticket_price": 49.99,
+        "seats_available": 100,
+    }
+    payload.update(overrides)
+    return payload
+
+
+@pytest.fixture
+def create_event(client: AsyncClient, admin_headers: dict):
+    """Factory fixture: create an event through the API as admin and return its JSON."""
+
+    async def _create(**overrides) -> dict:
+        response = await client.post("/api/events", json=event_payload(**overrides), headers=admin_headers)
+        assert response.status_code == 201, response.text
+        return response.json()
+
+    return _create
