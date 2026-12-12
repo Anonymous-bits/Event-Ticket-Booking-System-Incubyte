@@ -85,3 +85,27 @@ def app(settings: Settings, db, clock: FrozenClock):
 async def client(app) -> AsyncIterator[AsyncClient]:
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
         yield http
+
+
+async def register_and_login(client: AsyncClient, email: str, name: str = "Test User") -> dict:
+    """Register a user and return ready to use ``Authorization`` headers."""
+    password = "password123"
+    await client.post("/api/auth/register", json={"name": name, "email": email, "password": password})
+    response = await client.post("/api/auth/login", json={"email": email, "password": password})
+    assert response.status_code == 200, response.text
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+@pytest.fixture
+async def admin_headers(client: AsyncClient) -> dict:
+    return await register_and_login(client, ADMIN_EMAIL, name="Admin")
+
+
+@pytest.fixture
+async def user_headers(client: AsyncClient) -> dict:
+    return await register_and_login(client, "alice@example.com", name="Alice")
+
+
+@pytest.fixture
+async def other_user_headers(client: AsyncClient) -> dict:
+    return await register_and_login(client, "bob@example.com", name="Bob")
