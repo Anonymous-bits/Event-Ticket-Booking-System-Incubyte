@@ -1,9 +1,11 @@
 # Event Ticket Booking System
 
-A full-stack event ticket booking application built as the Incubyte TDD kata.
-This repository currently contains the **backend REST API**, built with **Python, FastAPI and MongoDB**
-and developed test-first (Red, Green, Refactor). The React + Tailwind frontend lives in `frontend/`
-once added.
+**TicketHub** is a full-stack event ticket booking application built as the Incubyte TDD kata:
+
+- `backend/`: REST API with **Python, FastAPI and MongoDB**
+- `frontend/`: single-page app with **React, Tailwind CSS, HTML5 and CSS3** (Vite)
+
+Both were developed test-first (Red, Green, Refactor); see the commit history.
 
 Users register and log in with JWT authentication, browse and search upcoming events, book tickets,
 and view or cancel their bookings. Admins manage events and add seats.
@@ -32,6 +34,20 @@ and view or cancel their bookings. Admins manage events and add seats.
 - Consistent JSON errors: `{"detail": "<clear message>", "code": "<machine code>"}`.
 - Interactive API docs at `/docs` (Swagger UI) and `/redoc`.
 
+Frontend:
+
+- Login and registration forms with inline validation and the backend's error messages.
+- Events dashboard with upcoming events, search by name, venue and category, plus date and price filters
+  and an "include past events" option.
+- A **Book tickets** button on every event that opens a dialog to choose the number of tickets with a live total.
+  The button is disabled and labelled "Sold out" or "Event started" when booking is not possible.
+- **My bookings** page with status badges and a **Cancel** button only on bookings that can still be cancelled
+  (with a confirmation step).
+- Admin tools: create, edit and delete events and add seats, both from the event cards and from a dedicated
+  **Admin** console (all events, past included, with summary stats).
+- Responsive layout (mobile menu, bottom-sheet dialogs), accessible dialogs and labels, toast notifications,
+  session restore and automatic logout when the token expires.
+
 ## Tech stack
 
 | Concern | Choice |
@@ -42,6 +58,8 @@ and view or cancel their bookings. Admins manage events and add seats.
 | Auth | PyJWT (HS256) + bcrypt |
 | Tests | pytest, pytest-asyncio, httpx, pytest-cov, against a real MongoDB |
 | Lint / format | ruff |
+| Frontend | React 19, React Router 7, Tailwind CSS 4, Vite |
+| Frontend tests | Vitest, React Testing Library, user-event, jsdom |
 
 ## Project structure and design
 
@@ -65,7 +83,16 @@ backend/
   tests/
     unit/                # pure rules, security, BookingService with in-memory fakes
     api/                 # HTTP level tests against a real MongoDB test database
-docs/test-report.md      # latest test run + coverage
+frontend/
+  src/
+    api/                 # fetch client (JWT header, error parsing), one function per endpoint
+    context/             # AuthContext (login/register/logout, session restore), toasts
+    components/          # EventCard, BookingModal, EventFormModal, AddSeatsModal, filters, guards, ...
+    pages/               # Login, Register, Events dashboard, My bookings, Admin, Not found
+    utils/               # formatting, validation (mirrors backend rules), search query builder
+docs/
+  test-report.md         # latest backend + frontend test runs and coverage
+  screenshots/           # the app in action
 ```
 
 Design notes:
@@ -91,11 +118,13 @@ Design notes:
 - Python 3.11 or newer
 - MongoDB 6+ running locally (or Docker)
 
-### Option A: Docker Compose (API + MongoDB)
+- Node.js 20.19+ (or 22.12+) and npm, for the frontend
+
+### Option A: Docker Compose (MongoDB + API + frontend)
 
 ```bash
 docker compose up --build
-# API:  http://localhost:8000      Docs: http://localhost:8000/docs
+# App: http://localhost:5173   API: http://localhost:8000   Docs: http://localhost:8000/docs
 ```
 
 ### Option B: Run the backend directly
@@ -111,9 +140,19 @@ source .venv/bin/activate            # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 cp .env.example .env                 # then edit JWT_SECRET and ADMIN_EMAILS
 
-# 3. Run the API
+# 3. (Optional) load demo events
+python -m app.seed
+
+# 4. Run the API
 uvicorn app.main:app --reload
 # Open http://localhost:8000/docs
+
+# 5. In a second terminal, run the frontend
+cd frontend
+npm install
+cp .env.example .env                 # VITE_API_URL=http://localhost:8000
+npm run dev
+# Open http://localhost:5173
 ```
 
 ### Configuration (`backend/.env`)
@@ -134,10 +173,15 @@ uvicorn app.main:app --reload
 Put the admin's e-mail in `ADMIN_EMAILS` (for example `admin@example.com`), restart the API and register
 with that e-mail through `POST /api/auth/register`. The response shows `"role": "admin"`.
 
-### Frontend
+### Frontend configuration (`frontend/.env`)
 
-The React + Tailwind SPA is not part of this backend deliverable yet. When added under `frontend/`, it should
-call the API at `http://localhost:8000` (allowed by `CORS_ORIGINS`).
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `VITE_API_URL` | `http://localhost:8000` | Backend base URL. Its origin must be listed in the backend's `CORS_ORIGINS` |
+| `VITE_CURRENCY` | `USD` | Currency used to display prices (e.g. `INR`, `EUR`) |
+| `VITE_LOCALE` | `en-US` | Locale for dates and prices |
+
+The token is kept in `localStorage`; if the backend answers 401 (expired token) the app logs the user out.
 
 ## Running the tests
 
@@ -149,6 +193,11 @@ cd backend
 pytest                                   # 122 tests
 pytest --cov=app --cov-report=term       # with coverage (96% lines + branches)
 ruff check app tests                     # lint
+
+cd ../frontend
+npm test                                 # 75 tests (Vitest + React Testing Library)
+npm run coverage                         # 89% statements
+npm run build                            # production build
 ```
 
 The latest test run is saved in [`docs/test-report.md`](docs/test-report.md), with an HTML coverage report in
@@ -247,14 +296,21 @@ Decisions beyond the brief:
 
 ## Screenshots
 
-_Add screenshots of the frontend here once it is built (for example the events dashboard, booking dialog,
-My Bookings page and admin forms)._ The Swagger UI at `/docs` can be used to explore the backend.
+| | |
+| --- | --- |
+| **Login**<br>![Login](docs/screenshots/01-login.png) | **Register**<br>![Register](docs/screenshots/02-register.png) |
+| **Events dashboard** (sold-out event has a disabled button)<br>![Dashboard](docs/screenshots/03-events-dashboard.png) | **Booking dialog with live total**<br>![Booking](docs/screenshots/04-booking-dialog.png) |
+| **Booking confirmed**<br>![Booked](docs/screenshots/05-booking-confirmed.png) | **Search and filter**<br>![Search](docs/screenshots/06-search-filter.png) |
+| **Cancel confirmation**<br>![Cancel](docs/screenshots/07-cancel-confirm.png) | **My bookings**<br>![My bookings](docs/screenshots/08-my-bookings.png) |
+| **Admin dashboard view**<br>![Admin dashboard](docs/screenshots/09-admin-dashboard.png) | **Admin console**<br>![Admin](docs/screenshots/10-admin-manage-events.png) |
+| **Duplicate event code error**<br>![Duplicate](docs/screenshots/11-admin-duplicate-code-error.png) | **Add seats**<br>![Add seats](docs/screenshots/12-admin-add-seats.png) |
+| **Mobile**<br>![Mobile](docs/screenshots/13-mobile-dashboard.png) | |
 
 ## My AI Usage
 
 ### Tools used
 
-- **Claude (Anthropic), via Claude Code**: used as a pair programmer for the backend.
+- **Claude (Anthropic), via Claude Code**: used as a pair programmer for the backend and the frontend.
 
 ### How I used it
 
@@ -265,6 +321,9 @@ My Bookings page and admin forms)._ The Swagger UI at `/docs` can be used to exp
 - Suggesting the atomic `find_one_and_update` approach for seat reservation and cancellation, and the
   concurrency test that proves seats cannot be oversold.
 - Reviewing test timings (which led to the configurable bcrypt cost factor) and lint fixes.
+- Building the React frontend test-first: component tests with React Testing Library were written before the
+  components, then the UI was implemented and styled with Tailwind, and finally driven in a real browser
+  against the running backend to capture the screenshots.
 
 Every commit where AI was used has a `Co-Authored-By` trailer for the AI.
 

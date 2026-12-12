@@ -1,16 +1,22 @@
 # Test Report
 
-Generated on 2026-12-12 by running the full backend suite against a real MongoDB 8.3 instance:
+Generated on 2026-12-12.
+
+| Suite | Tests | Result | Coverage |
+| --- | --- | --- | --- |
+| Backend (pytest, real MongoDB 8.3) | 122 | all passed | 96% lines + branches |
+| Frontend (Vitest + Testing Library) | 75 | all passed | 89% statements, 87% branches |
+
+The frontend was also exercised end to end in a real browser (Chrome) against the running backend; see the screenshots in [`screenshots/`](screenshots/).
+
+## Backend
 
 ```bash
 cd backend
 pytest -v --cov=app --cov-report=term --cov-report=html:../docs/coverage-html
 ```
 
-**Result: 122 passed, 0 failed. Line + branch coverage: 96%.**
-An HTML coverage report is in [`coverage-html/index.html`](coverage-html/index.html).
-
-## Full output
+HTML coverage report: [`coverage-html/index.html`](coverage-html/index.html).
 
 ```text
 ============================= test session starts ==============================
@@ -186,4 +192,67 @@ app/services/event_service.py        63      3     24      3    93%   49, 54, 60
 TOTAL                               831     21    116     13    96%
 Coverage HTML written to dir ../docs/coverage-html
 ============================= 122 passed in 10.71s =============================
+```
+
+## Frontend
+
+```bash
+cd frontend
+npm test            # or: npm run coverage
+```
+
+```text
+
+ RUN  v5.1.2 frontend
+      Coverage enabled with v8
+
+
+ Test Files  15 passed (15)
+      Tests  75 passed (75)
+   Start at  13:58:02
+   Duration  6.91s (environment 47%, tests 28%, setup 13%, import 6%, worker 3%, transform 3%)
+
+Environment  jsdom was created 15 times · 7.70s total, 47% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   89.24 |     87.4 |   78.61 |   90.81 |                   
+ src/api           |   74.07 |    87.87 |   39.13 |   72.34 |                   
+  client.js        |   96.96 |    93.54 |   85.71 |     100 | 29-30             
+  endpoints.js     |   18.75 |        0 |       0 |   18.75 | 6-8,12-19,23-24   
+ src/components    |   89.01 |    87.25 |    82.6 |   90.78 |                   
+  ...eatsModal.jsx |   93.33 |      100 |     100 |   92.85 | 22                
+  BookingModal.jsx |   86.36 |      100 |    62.5 |   85.71 | 50,64,73          
+  ...irmDialog.jsx |   77.77 |      100 |     100 |   77.77 | 16-17             
+  EventCard.jsx    |     100 |    94.11 |     100 |     100 | 38                
+  EventFilters.jsx |   71.42 |     62.5 |   66.66 |   72.72 | 19-20,63          
+  ...FormModal.jsx |   97.22 |       95 |     100 |     100 | 64                
+  Modal.jsx        |     100 |       60 |     100 |     100 | 8-14              
+  Navbar.jsx       |   71.42 |     87.5 |      50 |   76.92 | 20,27,52          
+  RouteGuards.jsx  |   84.61 |       80 |     100 |     100 | 10,31             
+  ui.jsx           |     100 |     90.9 |     100 |     100 | 57                
+  ...inActions.jsx |   91.66 |       80 |      80 |    90.9 | 29,51             
+ src/context       |   88.13 |    84.61 |      80 |   97.91 |                   
+  AuthContext.jsx  |   97.22 |       90 |     100 |     100 | 64                
+  ToastContext.jsx |   73.91 |    66.66 |   54.54 |   93.75 | 43                
+ src/pages         |   90.17 |    87.03 |      85 |   91.08 |                   
+  AdminPage.jsx    |    90.9 |       90 |      90 |      90 | 18,96             
+  EventsPage.jsx   |      76 |    77.77 |    62.5 |   79.16 | 28,41-43,88       
+  ...kingsPage.jsx |    91.3 |    93.75 |   81.81 |      90 | 26,99             
+  RegisterPage.jsx |   95.45 |    83.33 |     100 |     100 | 19                
+ src/utils         |     100 |    88.46 |     100 |     100 |                   
+  search.js        |     100 |       90 |     100 |     100 | 21                
+  validation.js    |     100 |    84.37 |     100 |     100 | 10,20,29,34,37    
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 89.24% ( 423/474 )
+Branches     : 87.4% ( 222/254 )
+Functions    : 78.61% ( 136/173 )
+Lines        : 90.81% ( 366/403 )
+================================================================================
 ```

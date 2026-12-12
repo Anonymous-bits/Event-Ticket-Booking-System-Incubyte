@@ -1,4 +1,4 @@
-# Runs MongoDB and the API together: `docker compose up --build`
+# Runs MongoDB, the API and the React app together: `docker compose up --build`
 services:
   mongo:
     image: mongo:7
@@ -19,6 +19,15 @@ services:
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
     ports:
       - "8000:8000"
+
+  frontend:
+    build: ./frontend
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
 
 volumes:
   mongo-data:

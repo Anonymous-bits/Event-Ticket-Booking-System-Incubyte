@@ -1,4 +1,4 @@
-# Assessment criteria coverage (backend)
+# Assessment criteria coverage
 
 | Criterion from the brief | Status | How it is covered |
 | --- | --- | --- |
@@ -27,8 +27,15 @@
 | Git with descriptive commits | Done | Conventional commit messages describing each step |
 | AI co-author trailer on AI assisted commits | Done | Every commit ends with a `Co-Authored-By: Claude ...` trailer after two blank lines |
 | README with explanation, setup, AI usage section | Done (reflection to personalise) | `README.md`; the "Reflection" paragraph must be written by the candidate |
-| Test report | Done | `docs/test-report.md` + `docs/coverage-html/` |
+| Test report | Done | `docs/test-report.md` (backend 122 tests, frontend 75 tests) + `docs/coverage-html/` |
 | `prompts/` folder with raw AI chat history | **Candidate action** | Export the AI chat sessions unedited into `prompts/` |
-| Screenshots | **Pending frontend** | Add once the React app exists |
-| Frontend (React + Tailwind SPA) | **Out of scope here** | Backend exposes `has_started`, `sold_out`, `can_cancel` to drive the UI |
+| Screenshots | Done | `docs/screenshots/`, embedded in the README |
+| Frontend: React, Tailwind, HTML5, CSS3 SPA | Done | `frontend/` (Vite, React 19, React Router, Tailwind 4) |
+| Frontend: registration and login forms | Done | `RegisterPage`, `LoginPage`, JWT kept in localStorage, auto logout on 401 |
+| Frontend: dashboard of upcoming events | Done | `EventsPage` uses `GET /api/events` |
+| Frontend: search and filter | Done | `EventFilters`: name, venue, category, date range, price range, include past |
+| Frontend: Book button with ticket count, disabled if sold out or started | Done | `EventCard` + `BookingModal` (live total, validation, backend errors) |
+| Frontend: My Bookings with Cancel where allowed | Done | `MyBookingsPage` uses `can_cancel`, confirmation dialog |
+| Frontend: admin add, update, delete events and add seats | Done | Card actions on the dashboard + `AdminPage` console, `EventFormModal`, `AddSeatsModal` |
+| Frontend: appealing, responsive design | Done | Tailwind design system, mobile menu, bottom-sheet dialogs, toasts |
 | Deployment (optional) | Not done | Dockerfile + docker-compose provided to make deployment easy |
