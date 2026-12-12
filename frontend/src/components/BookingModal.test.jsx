@@ -9,7 +9,9 @@ import BookingModal from './BookingModal'
 vi.mock('../api/endpoints', () => ({ eventsApi: { book: vi.fn() } }))
 
 describe('BookingModal', () => {
-  beforeEach(() => eventsApi.book.mockReset())
+  beforeEach(() => {
+    eventsApi.book.mockReset()
+  })
 
   it('shows a live total for the chosen number of tickets', async () => {
     renderWithProviders(<BookingModal event={makeEvent({ ticket_price: 20 })} onClose={vi.fn()} onBooked={vi.fn()} />)

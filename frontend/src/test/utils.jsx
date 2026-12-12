@@ -43,7 +43,7 @@ export function makeBooking(overrides = {}) {
 }
 
 /** Render a component with router, toasts and a fake auth context. */
-export function renderWithProviders(ui, { user = alice, auth = {}, route = '/', path = '*' } = {}) {
+export function renderWithProviders(ui, { user = alice, auth = {}, route = '/', path = '/' } = {}) {
   const authValue = {
     user,
     isAdmin: user?.role === 'admin',
@@ -59,8 +59,8 @@ export function renderWithProviders(ui, { user = alice, auth = {}, route = '/', 
         <AuthContext.Provider value={authValue}>
           <Routes>
             <Route path={path} element={ui} />
-            <Route path="/" element={path === '/' ? ui : <div>Home page</div>} />
-            <Route path="/login" element={path === '/login' ? ui : <div>Login page</div>} />
+            {path !== '/' && <Route path="/" element={<div>Home page</div>} />}
+            {path !== '/login' && <Route path="/login" element={<div>Login page</div>} />}
           </Routes>
         </AuthContext.Provider>
       </ToastProvider>
