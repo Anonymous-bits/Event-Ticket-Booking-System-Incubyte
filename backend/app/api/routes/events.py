@@ -45,9 +45,7 @@ async def create_event(
 
 
 @router.get("/{event_id}")
-async def get_event(
-    event_id: str, _: CurrentUser, events: EventServiceDep, clock: ClockDep
-) -> EventResponse:
+async def get_event(event_id: str, _: CurrentUser, events: EventServiceDep, clock: ClockDep) -> EventResponse:
     return EventResponse.from_entity(await events.get(event_id), clock.now())
 
 

@@ -22,7 +22,9 @@ async def seats_left(client, headers, event_id: str) -> int:
 
 
 class TestBookTickets:
-    async def test_booking_creates_a_confirmed_record_and_reduces_seats(self, client, user_headers, create_event, clock):
+    async def test_booking_creates_a_confirmed_record_and_reduces_seats(
+        self, client, user_headers, create_event, clock
+    ):
         event = await create_event(ticket_price=49.99, seats_available=100)
 
         response = await client.post(book_url(event["id"]), json={"tickets": 3}, headers=user_headers)
@@ -49,8 +51,12 @@ class TestBookTickets:
         assert response.status_code == 201
         assert await seats_left(client, user_headers, event["id"]) == 0
 
-    @pytest.mark.parametrize("body", [{"tickets": 0}, {"tickets": -2}, {"tickets": 1.5}, {"tickets": "2"}, {}])
-    async def test_invalid_ticket_count_is_rejected_and_seats_unchanged(self, client, user_headers, create_event, body):
+    @pytest.mark.parametrize(
+        "body", [{"tickets": 0}, {"tickets": -2}, {"tickets": 1.5}, {"tickets": "2"}, {}]
+    )
+    async def test_invalid_ticket_count_is_rejected_and_seats_unchanged(
+        self, client, user_headers, create_event, body
+    ):
         event = await create_event(seats_available=10)
 
         response = await client.post(book_url(event["id"]), json=body, headers=user_headers)
@@ -58,7 +64,9 @@ class TestBookTickets:
         assert response.status_code == 422
         assert await seats_left(client, user_headers, event["id"]) == 10
 
-    async def test_more_tickets_than_available_is_rejected_and_seats_unchanged(self, client, user_headers, create_event):
+    async def test_more_tickets_than_available_is_rejected_and_seats_unchanged(
+        self, client, user_headers, create_event
+    ):
         event = await create_event(seats_available=5)
 
         response = await client.post(book_url(event["id"]), json={"tickets": 6}, headers=user_headers)
@@ -84,7 +92,9 @@ class TestBookTickets:
         assert response.json()["detail"] == "Cannot book tickets for an event that has already started"
         assert await seats_left(client, user_headers, event["id"]) == 100
 
-    async def test_event_becomes_unbookable_once_its_start_time_passes(self, client, user_headers, create_event, clock):
+    async def test_event_becomes_unbookable_once_its_start_time_passes(
+        self, client, user_headers, create_event, clock
+    ):
         event = await create_event(date_time=(clock.now() + timedelta(hours=1)).isoformat())
         clock.set(clock.now() + timedelta(hours=1))
 
@@ -93,7 +103,9 @@ class TestBookTickets:
         assert response.status_code == 400
 
     async def test_unknown_event_returns_404(self, client, user_headers):
-        response = await client.post(book_url("000000000000000000000000"), json={"tickets": 1}, headers=user_headers)
+        response = await client.post(
+            book_url("000000000000000000000000"), json={"tickets": 1}, headers=user_headers
+        )
 
         assert response.status_code == 404
 
@@ -142,7 +154,9 @@ class TestAddSeats:
 
         assert response.status_code == 422
 
-    async def test_cannot_add_seats_to_an_event_that_started(self, client, admin_headers, create_event, clock):
+    async def test_cannot_add_seats_to_an_event_that_started(
+        self, client, admin_headers, create_event, clock
+    ):
         event = await create_event(date_time=(clock.now() - timedelta(days=1)).isoformat())
 
         response = await client.post(add_seats_url(event["id"]), json={"seats": 5}, headers=admin_headers)
@@ -151,6 +165,8 @@ class TestAddSeats:
         assert response.json()["detail"] == "Cannot add seats to an event that has already started"
 
     async def test_unknown_event_returns_404(self, client, admin_headers):
-        response = await client.post(add_seats_url("000000000000000000000000"), json={"seats": 5}, headers=admin_headers)
+        response = await client.post(
+            add_seats_url("000000000000000000000000"), json={"seats": 5}, headers=admin_headers
+        )
 
         assert response.status_code == 404

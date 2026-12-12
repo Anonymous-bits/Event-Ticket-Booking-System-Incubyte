@@ -14,8 +14,14 @@ NOW = datetime(2030, 6, 1, 12, 0, tzinfo=UTC)
 
 def make_event(**overrides) -> Event:
     values = dict(
-        id="e1", code="ROCK-1", name="Rock Night", venue="Hall", category=EventCategory.CONCERT,
-        date_time=NOW + timedelta(days=10), ticket_price=Decimal("49.99"), seats_available=10,
+        id="e1",
+        code="ROCK-1",
+        name="Rock Night",
+        venue="Hall",
+        category=EventCategory.CONCERT,
+        date_time=NOW + timedelta(days=10),
+        ticket_price=Decimal("49.99"),
+        seats_available=10,
     )
     values.update(overrides)
     return Event(**values)
@@ -23,10 +29,19 @@ def make_event(**overrides) -> Event:
 
 def make_booking(**overrides) -> Booking:
     values = dict(
-        id="b1", user_id="u1", event_id="e1", event_code="ROCK-1", event_name="Rock Night",
-        venue="Hall", event_date_time=NOW + timedelta(days=10), tickets=2,
-        unit_price=Decimal("49.99"), total_price=Decimal("99.98"),
-        status=BookingStatus.CONFIRMED, booked_at=NOW - timedelta(days=1), cancelled_at=None,
+        id="b1",
+        user_id="u1",
+        event_id="e1",
+        event_code="ROCK-1",
+        event_name="Rock Night",
+        venue="Hall",
+        event_date_time=NOW + timedelta(days=10),
+        tickets=2,
+        unit_price=Decimal("49.99"),
+        total_price=Decimal("99.98"),
+        status=BookingStatus.CONFIRMED,
+        booked_at=NOW - timedelta(days=1),
+        cancelled_at=None,
     )
     values.update(overrides)
     return Booking(**values)
@@ -68,7 +83,9 @@ class TestEnsureCanCancel:
 
     def test_other_users_cannot_cancel(self):
         with pytest.raises(PermissionDeniedError):
-            ensure_can_cancel(make_booking(), user_id="intruder", event_starts_at=NOW + timedelta(days=1), now=NOW)
+            ensure_can_cancel(
+                make_booking(), user_id="intruder", event_starts_at=NOW + timedelta(days=1), now=NOW
+            )
 
     def test_cannot_cancel_twice(self):
         booking = make_booking(status=BookingStatus.CANCELLED, cancelled_at=NOW)

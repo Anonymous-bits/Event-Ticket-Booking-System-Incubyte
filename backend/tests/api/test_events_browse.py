@@ -9,16 +9,46 @@ SEARCH = "/api/events/search"
 @pytest.fixture
 async def catalogue(create_event):
     """A small catalogue around the frozen clock (2030-06-01 12:00 UTC)."""
-    await create_event(code="PAST-1", name="Old Rock Show", venue="Madison Hall", category="concert",
-                       date_time="2030-05-01T20:00:00Z", ticket_price=30)
-    await create_event(code="ROCK-1", name="Rock Night", venue="Madison Hall", category="concert",
-                       date_time="2030-07-15T19:30:00Z", ticket_price=50)
-    await create_event(code="PY-1", name="PyCon Summit", venue="Expo Center", category="conference",
-                       date_time="2030-06-20T09:00:00Z", ticket_price=200)
-    await create_event(code="FOOT-1", name="Cup Final", venue="National Stadium", category="sports",
-                       date_time="2030-08-01T18:00:00Z", ticket_price=80)
-    await create_event(code="HAM-1", name="Hamlet", venue="Globe Theatre", category="theatre",
-                       date_time="2030-09-10T19:00:00Z", ticket_price=65.5)
+    await create_event(
+        code="PAST-1",
+        name="Old Rock Show",
+        venue="Madison Hall",
+        category="concert",
+        date_time="2030-05-01T20:00:00Z",
+        ticket_price=30,
+    )
+    await create_event(
+        code="ROCK-1",
+        name="Rock Night",
+        venue="Madison Hall",
+        category="concert",
+        date_time="2030-07-15T19:30:00Z",
+        ticket_price=50,
+    )
+    await create_event(
+        code="PY-1",
+        name="PyCon Summit",
+        venue="Expo Center",
+        category="conference",
+        date_time="2030-06-20T09:00:00Z",
+        ticket_price=200,
+    )
+    await create_event(
+        code="FOOT-1",
+        name="Cup Final",
+        venue="National Stadium",
+        category="sports",
+        date_time="2030-08-01T18:00:00Z",
+        ticket_price=80,
+    )
+    await create_event(
+        code="HAM-1",
+        name="Hamlet",
+        venue="Globe Theatre",
+        category="theatre",
+        date_time="2030-09-10T19:00:00Z",
+        ticket_price=65.5,
+    )
 
 
 def codes(response) -> list[str]:
@@ -32,7 +62,9 @@ class TestListUpcomingEvents:
         assert response.status_code == 200
         assert codes(response) == ["PY-1", "ROCK-1", "FOOT-1", "HAM-1"]
 
-    async def test_event_that_has_already_started_is_not_listed(self, client, user_headers, create_event, clock):
+    async def test_event_that_has_already_started_is_not_listed(
+        self, client, user_headers, create_event, clock
+    ):
         await create_event(code="NOW-1", date_time=clock.now().isoformat())
 
         response = await client.get(EVENTS, headers=user_headers)
@@ -95,7 +127,9 @@ class TestSearchEvents:
 
         assert codes(response) == ["PAST-1", "ROCK-1"]
 
-    async def test_regex_characters_in_text_filters_are_matched_literally(self, client, user_headers, catalogue):
+    async def test_regex_characters_in_text_filters_are_matched_literally(
+        self, client, user_headers, catalogue
+    ):
         response = await client.get(SEARCH, params={"name": "Rock (.*"}, headers=user_headers)
 
         assert response.status_code == 200
@@ -109,7 +143,8 @@ class TestSearchEvents:
 
     async def test_date_from_after_date_to_is_rejected(self, client, user_headers):
         response = await client.get(
-            SEARCH, params={"date_from": "2030-09-01T00:00:00Z", "date_to": "2030-08-01T00:00:00Z"},
+            SEARCH,
+            params={"date_from": "2030-09-01T00:00:00Z", "date_to": "2030-08-01T00:00:00Z"},
             headers=user_headers,
         )
 

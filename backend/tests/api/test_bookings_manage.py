@@ -14,7 +14,9 @@ def cancel_url(booking_id: str) -> str:
 @pytest.fixture
 def book(client):
     async def _book(event_id: str, headers: dict, tickets: int = 2) -> dict:
-        response = await client.post(f"/api/events/{event_id}/book", json={"tickets": tickets}, headers=headers)
+        response = await client.post(
+            f"/api/events/{event_id}/book", json={"tickets": tickets}, headers=headers
+        )
         assert response.status_code == 201, response.text
         return response.json()
 
@@ -56,7 +58,9 @@ class TestMyBookings:
         assert bookings[0]["status"] == "cancelled"
         assert bookings[0]["can_cancel"] is False
 
-    async def test_flags_bookings_that_can_still_be_cancelled(self, client, user_headers, create_event, book, clock):
+    async def test_flags_bookings_that_can_still_be_cancelled(
+        self, client, user_headers, create_event, book, clock
+    ):
         event = await create_event(date_time=(clock.now() + timedelta(hours=2)).isoformat())
         await book(event["id"], user_headers)
 
@@ -96,7 +100,9 @@ class TestCancelBooking:
         assert body["can_cancel"] is False
         assert await seats_left(client, user_headers, event["id"]) == 10
 
-    async def test_other_user_cannot_cancel(self, client, user_headers, other_user_headers, create_event, book):
+    async def test_other_user_cannot_cancel(
+        self, client, user_headers, other_user_headers, create_event, book
+    ):
         event = await create_event(seats_available=10)
         booking = await book(event["id"], user_headers, tickets=4)
 
@@ -127,8 +133,12 @@ class TestCancelBooking:
         assert response.json()["detail"] == "Booking is already cancelled"
         assert await seats_left(client, user_headers, event["id"]) == 10
 
-    async def test_cannot_cancel_after_the_event_started(self, client, user_headers, create_event, book, clock):
-        event = await create_event(seats_available=10, date_time=(clock.now() + timedelta(hours=1)).isoformat())
+    async def test_cannot_cancel_after_the_event_started(
+        self, client, user_headers, create_event, book, clock
+    ):
+        event = await create_event(
+            seats_available=10, date_time=(clock.now() + timedelta(hours=1)).isoformat()
+        )
         booking = await book(event["id"], user_headers, tickets=4)
         clock.set(clock.now() + timedelta(hours=1))
 

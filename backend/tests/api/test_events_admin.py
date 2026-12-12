@@ -35,10 +35,14 @@ class TestCreateEvent:
 
         assert response.status_code == 401
 
-    async def test_duplicate_event_code_is_rejected_with_a_clear_error(self, client, admin_headers, create_event):
+    async def test_duplicate_event_code_is_rejected_with_a_clear_error(
+        self, client, admin_headers, create_event
+    ):
         await create_event(code="ROCK-2030")
 
-        response = await client.post(EVENTS, json=event_payload(code="ROCK-2030", name="Other"), headers=admin_headers)
+        response = await client.post(
+            EVENTS, json=event_payload(code="ROCK-2030", name="Other"), headers=admin_headers
+        )
 
         assert response.status_code == 409
         assert response.json()["detail"] == "An event with code 'ROCK-2030' already exists"
@@ -149,7 +153,9 @@ class TestUpdateEvent:
         assert response.status_code == 422
 
     async def test_updating_unknown_event_returns_404(self, client, admin_headers):
-        response = await client.put(f"{EVENTS}/000000000000000000000000", json={"name": "X"}, headers=admin_headers)
+        response = await client.put(
+            f"{EVENTS}/000000000000000000000000", json={"name": "X"}, headers=admin_headers
+        )
 
         assert response.status_code == 404
 

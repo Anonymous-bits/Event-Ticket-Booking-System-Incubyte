@@ -1,9 +1,8 @@
 """Use cases for managing and browsing events."""
 
 from collections.abc import Mapping
-from typing import Any
-
 from dataclasses import replace
+from typing import Any
 
 from app.core.clock import Clock
 from app.core.errors import BusinessRuleError, NotFoundError
@@ -24,12 +23,7 @@ class EventService:
         return await self._events.search(EventSearchCriteria(starts_after=self._clock.now()))
 
     async def search(self, criteria: EventSearchCriteria, include_past: bool = False) -> list[Event]:
-        if criteria.min_price is not None and criteria.max_price is not None:
-            if criteria.min_price > criteria.max_price:
-                raise BusinessRuleError("min_price cannot be greater than max_price")
-        if criteria.date_from is not None and criteria.date_to is not None:
-            if criteria.date_from > criteria.date_to:
-                raise BusinessRuleError("date_from cannot be after date_to")
+        self._validate_ranges(criteria)
         if not include_past:
             criteria = replace(criteria, starts_after=self._clock.now())
         return await self._events.search(criteria)
@@ -70,7 +64,18 @@ class EventService:
         if not await self._events.delete(event_id):
             raise NotFoundError(EVENT_NOT_FOUND)
 
+    @staticmethod
+    def _validate_ranges(criteria: EventSearchCriteria) -> None:
+        if _both_set(criteria.min_price, criteria.max_price) and criteria.min_price > criteria.max_price:
+            raise BusinessRuleError("min_price cannot be greater than max_price")
+        if _both_set(criteria.date_from, criteria.date_to) and criteria.date_from > criteria.date_to:
+            raise BusinessRuleError("date_from cannot be after date_to")
+
     async def _ensure_code_is_free(self, code: str, ignore_event_id: str | None = None) -> None:
         existing = await self._events.get_by_code(code)
         if existing is not None and existing.id != ignore_event_id:
             raise duplicate_code_error(code)
+
+
+def _both_set(low: object, high: object) -> bool:
+    return low is not None and high is not None
