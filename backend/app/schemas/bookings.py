@@ -5,9 +5,9 @@ from typing import Annotated
 
 from pydantic import BaseModel, Field, StrictInt
 
-from app.domain.booking_rules import can_cancel
-from app.domain.models import Booking, BookingStatus
+from app.domain.models import BookingStatus
 from app.schemas.events import MoneyOut
+from app.services.booking_service import BookingView
 
 
 class BookTicketsRequest(BaseModel):
@@ -35,7 +35,8 @@ class BookingResponse(BaseModel):
     can_cancel: bool
 
     @classmethod
-    def from_entity(cls, booking: Booking, now: datetime) -> "BookingResponse":
+    def from_view(cls, view: BookingView) -> "BookingResponse":
+        booking = view.booking
         return cls(
             id=booking.id,
             user_id=booking.user_id,
@@ -43,12 +44,12 @@ class BookingResponse(BaseModel):
             event_code=booking.event_code,
             event_name=booking.event_name,
             venue=booking.venue,
-            event_date_time=booking.event_date_time,
+            event_date_time=view.event_starts_at,
             tickets=booking.tickets,
             unit_price=booking.unit_price,
             total_price=booking.total_price,
             status=booking.status,
             booked_at=booking.booked_at,
             cancelled_at=booking.cancelled_at,
-            can_cancel=can_cancel(booking, booking.event_date_time, now),
+            can_cancel=view.can_cancel,
         )

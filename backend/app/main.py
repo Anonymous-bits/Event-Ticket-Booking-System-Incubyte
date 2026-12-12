@@ -9,7 +9,7 @@ from pymongo import AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 
 from app.api.errors import register_error_handlers
-from app.api.routes import auth, events
+from app.api.routes import auth, bookings, events
 from app.core.config import Settings, get_settings
 from app.db import ensure_indexes
 
@@ -51,6 +51,7 @@ def create_app(settings: Settings | None = None, database: AsyncDatabase | None 
     register_error_handlers(app)
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
 
     @app.get("/api/health", tags=["health"])
     async def health() -> dict[str, str]:

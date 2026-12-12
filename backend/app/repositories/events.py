@@ -46,6 +46,13 @@ class MongoEventRepository:
         document = await self._collection.find_one({"code": code})
         return self._to_entity(document) if document else None
 
+    async def get_many(self, event_ids: list[str]) -> dict[str, Event]:
+        object_ids = [oid for oid in map(to_object_id, event_ids) if oid is not None]
+        if not object_ids:
+            return {}
+        cursor = self._collection.find({"_id": {"$in": object_ids}})
+        return {str(document["_id"]): self._to_entity(document) async for document in cursor}
+
     async def update(self, event_id: str, changes: Mapping[str, Any]) -> Event | None:
         object_id = to_object_id(event_id)
         if object_id is None:

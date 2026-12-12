@@ -71,10 +71,8 @@ async def book_tickets(
     body: BookTicketsRequest,
     user: CurrentUser,
     bookings: BookingServiceDep,
-    clock: ClockDep,
 ) -> BookingResponse:
-    booking = await bookings.book(user, event_id, body.tickets)
-    return BookingResponse.from_entity(booking, clock.now())
+    return BookingResponse.from_view(await bookings.book(user, event_id, body.tickets))
 
 
 @router.post("/{event_id}/add-seats")
