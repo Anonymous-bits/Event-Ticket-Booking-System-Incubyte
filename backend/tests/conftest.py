@@ -43,6 +43,7 @@ def settings() -> Settings:
         mongodb_db=TEST_DB_NAME,
         jwt_secret="test-secret-key-that-is-long-enough-for-hs256",
         admin_emails=ADMIN_EMAIL,
+        bcrypt_rounds=4,
     )
 
 

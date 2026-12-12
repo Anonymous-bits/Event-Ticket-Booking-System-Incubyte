@@ -9,10 +9,17 @@ from app.core.errors import AuthenticationError
 
 
 class PasswordHasher:
-    """Hashes passwords with bcrypt (salted, deliberately slow)."""
+    """Hashes passwords with bcrypt (salted, deliberately slow).
+
+    ``rounds`` is the bcrypt cost factor; tests use a low value to stay fast.
+    """
+
+    def __init__(self, rounds: int = 12) -> None:
+        self._rounds = rounds
 
     def hash(self, password: str) -> str:
-        return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
+        salt = bcrypt.gensalt(rounds=self._rounds)
+        return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
     def verify(self, password: str, password_hash: str) -> bool:
         try:

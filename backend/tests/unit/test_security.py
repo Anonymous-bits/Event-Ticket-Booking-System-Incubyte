@@ -24,6 +24,12 @@ class TestPasswordHasher:
 
         assert hasher.verify("wrong-pass", hasher.hash("s3cret-pass")) is False
 
+    def test_configured_cost_factor_is_used(self):
+        assert PasswordHasher(rounds=4).hash("s3cret-pass").startswith("$2b$04$")
+
+    def test_verify_returns_false_for_a_malformed_hash(self):
+        assert PasswordHasher().verify("s3cret-pass", "not-a-bcrypt-hash") is False
+
 
 class TestTokenService:
     def test_issued_token_decodes_to_the_same_subject(self):

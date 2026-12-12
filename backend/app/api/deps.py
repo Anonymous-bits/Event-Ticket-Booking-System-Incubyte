@@ -17,7 +17,6 @@ from app.services.auth_service import AuthService
 from app.services.event_service import EventService
 
 _system_clock = SystemClock()
-_password_hasher = PasswordHasher()
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -44,7 +43,8 @@ def get_auth_service(settings: SettingsDep, db: DbDep) -> AuthService:
         algorithm=settings.jwt_algorithm,
         expire_minutes=settings.access_token_expire_minutes,
     )
-    return AuthService(MongoUserRepository(db), _password_hasher, tokens, settings.admin_email_set)
+    hasher = PasswordHasher(rounds=settings.bcrypt_rounds)
+    return AuthService(MongoUserRepository(db), hasher, tokens, settings.admin_email_set)
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]

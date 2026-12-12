@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     jwt_secret: str = "change-me-to-a-long-random-string"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+    bcrypt_rounds: int = 12
 
     # Comma separated lists are kept as plain strings so they are easy to set in env vars.
     admin_emails: str = ""
