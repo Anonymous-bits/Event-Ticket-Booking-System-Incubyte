@@ -7,7 +7,7 @@ plugged in without touching the business logic.
 from collections.abc import Mapping
 from typing import Any, Protocol
 
-from app.domain.models import Event, EventDetails, User
+from app.domain.models import Event, EventDetails, EventSearchCriteria, User
 
 
 class UserRepository(Protocol):
@@ -28,3 +28,7 @@ class EventRepository(Protocol):
     async def update(self, event_id: str, changes: Mapping[str, Any]) -> Event | None: ...
 
     async def delete(self, event_id: str) -> bool: ...
+
+    async def search(self, criteria: EventSearchCriteria) -> list[Event]:
+        """Return matching events ordered by date (earliest first)."""
+        ...

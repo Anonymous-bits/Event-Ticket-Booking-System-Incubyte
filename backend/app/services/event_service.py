@@ -3,8 +3,11 @@
 from collections.abc import Mapping
 from typing import Any
 
+from dataclasses import replace
+
+from app.core.clock import Clock
 from app.core.errors import BusinessRuleError, NotFoundError
-from app.domain.models import Event, EventDetails
+from app.domain.models import Event, EventDetails, EventSearchCriteria
 from app.domain.ports import EventRepository
 from app.repositories.events import duplicate_code_error
 
@@ -12,8 +15,24 @@ EVENT_NOT_FOUND = "Event not found"
 
 
 class EventService:
-    def __init__(self, events: EventRepository) -> None:
+    def __init__(self, events: EventRepository, clock: Clock) -> None:
         self._events = events
+        self._clock = clock
+
+    async def list_upcoming(self) -> list[Event]:
+        """Events that have not started yet, earliest first."""
+        return await self._events.search(EventSearchCriteria(starts_after=self._clock.now()))
+
+    async def search(self, criteria: EventSearchCriteria, include_past: bool = False) -> list[Event]:
+        if criteria.min_price is not None and criteria.max_price is not None:
+            if criteria.min_price > criteria.max_price:
+                raise BusinessRuleError("min_price cannot be greater than max_price")
+        if criteria.date_from is not None and criteria.date_to is not None:
+            if criteria.date_from > criteria.date_to:
+                raise BusinessRuleError("date_from cannot be after date_to")
+        if not include_past:
+            criteria = replace(criteria, starts_after=self._clock.now())
+        return await self._events.search(criteria)
 
     async def create(self, details: EventDetails) -> Event:
         await self._ensure_code_is_free(details.code)

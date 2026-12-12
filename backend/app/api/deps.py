@@ -72,8 +72,8 @@ def require_admin(user: CurrentUser) -> User:
 AdminUser = Annotated[User, Depends(require_admin)]
 
 
-def get_event_service(db: DbDep) -> EventService:
-    return EventService(MongoEventRepository(db))
+def get_event_service(db: DbDep, clock: ClockDep) -> EventService:
+    return EventService(MongoEventRepository(db), clock)
 
 
 EventServiceDep = Annotated[EventService, Depends(get_event_service)]

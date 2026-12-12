@@ -15,7 +15,7 @@ from pydantic import (
 )
 
 from app.core.clock import as_utc
-from app.domain.models import Event, EventCategory, EventDetails
+from app.domain.models import Event, EventCategory, EventDetails, EventSearchCriteria
 
 EventCode = Annotated[
     str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=30)
@@ -90,4 +90,28 @@ class EventResponse(BaseModel):
             seats_available=event.seats_available,
             has_started=event.has_started(now),
             sold_out=event.is_sold_out,
+        )
+
+
+class EventSearchParams(BaseModel):
+    """Query string filters for ``GET /api/events/search``. All are optional."""
+
+    name: str | None = Field(default=None, max_length=200, description="Partial, case-insensitive")
+    venue: str | None = Field(default=None, max_length=200, description="Partial, case-insensitive")
+    category: EventCategory | None = None
+    date_from: UtcDateTime | None = Field(default=None, description="Inclusive lower bound")
+    date_to: UtcDateTime | None = Field(default=None, description="Inclusive upper bound")
+    min_price: Annotated[Decimal, Field(ge=0)] | None = None
+    max_price: Annotated[Decimal, Field(ge=0)] | None = None
+    include_past: bool = Field(default=False, description="Also return events that already started")
+
+    def to_criteria(self) -> EventSearchCriteria:
+        return EventSearchCriteria(
+            name=self.name.strip() if self.name else None,
+            venue=self.venue.strip() if self.venue else None,
+            category=self.category,
+            date_from=self.date_from,
+            date_to=self.date_to,
+            min_price=self.min_price,
+            max_price=self.max_price,
         )

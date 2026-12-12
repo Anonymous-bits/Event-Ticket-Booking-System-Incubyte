@@ -1,11 +1,38 @@
 """Event endpoints. Every route requires a logged-in user; writes require an admin."""
 
-from fastapi import APIRouter, Response, status
+from typing import Annotated
+
+from fastapi import APIRouter, Query, Response, status
 
 from app.api.deps import AdminUser, ClockDep, CurrentUser, EventServiceDep
-from app.schemas.events import EventCreate, EventResponse, EventUpdate
+from app.domain.models import Event
+from app.schemas.events import EventCreate, EventResponse, EventSearchParams, EventUpdate
 
 router = APIRouter(prefix="/api/events", tags=["events"])
+
+
+def _to_responses(events: list[Event], clock: ClockDep) -> list[EventResponse]:
+    now = clock.now()
+    return [EventResponse.from_entity(event, now) for event in events]
+
+
+@router.get("")
+async def list_upcoming_events(
+    _: CurrentUser, events: EventServiceDep, clock: ClockDep
+) -> list[EventResponse]:
+    return _to_responses(await events.list_upcoming(), clock)
+
+
+# Declared before "/{event_id}" so that "search" is not captured as an id.
+@router.get("/search")
+async def search_events(
+    params: Annotated[EventSearchParams, Query()],
+    _: CurrentUser,
+    events: EventServiceDep,
+    clock: ClockDep,
+) -> list[EventResponse]:
+    found = await events.search(params.to_criteria(), include_past=params.include_past)
+    return _to_responses(found, clock)
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)

@@ -58,3 +58,17 @@ class Event(EventDetails):
     @property
     def is_sold_out(self) -> bool:
         return self.seats_available <= 0
+
+
+@dataclass(frozen=True)
+class EventSearchCriteria:
+    """Optional filters for searching events. ``None`` means "do not filter"."""
+
+    name: str | None = None
+    venue: str | None = None
+    category: EventCategory | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = None
+    max_price: Decimal | None = None
+    starts_after: datetime | None = None  # used to restrict results to upcoming events
